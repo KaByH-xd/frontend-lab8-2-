@@ -1,34 +1,92 @@
-import axios from 'axios';
+// Ключ для збереження бази даних у пам'яті браузера
+const STORAGE_KEY = 'mock_inventory_db';
 
-// Важливо: переконайся, що твій бекенд запущений на порту 3000
-const API_URL = 'http://localhost:3000/api';
+// Початкові дані (заглушка), щоб галерея не була порожньою відразу
+const initialData = [
+    {
+        id: 1,
+        inventory_name: "Тестовий item",
+        description: "Опис для перевірки відображення інвентарю",
+        photo: "https://placehold.co/600x400/png?text=Laptop"
+    }
+];
 
-// --- Спільне / Лаб 8 (Читання) ---
-export const fetchInventory = async () => (await axios.get(`${API_URL}/inventory`)).data;
-export const fetchInventoryById = async (id) => (await axios.get(`${API_URL}/inventory/${id}`)).data;
-export const getPhotoUrl = (id) => `${API_URL}/inventory/${id}/photo`;
-
-// --- Лаб 7 (Адмінка - CRUD) ---
-export const createInventory = async (formData) => {
-    // POST /register з multipart/form-data
-    return await axios.post(`${API_URL}/register`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
+// Функції для роботи з "базою даних" у браузері
+const getDb = () => {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : initialData;
 };
+
+const saveDb = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+// Імітація затримки мережі (щоб ми бачили красиві екрани завантаження)
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+// ==========================================
+// МЕТОДИ ЧИТАННЯ (Для Лаб 8 та Лаб 7)
+// ==========================================
+
+export const fetchInventory = async () => {
+    await delay(400); // штучна затримка 400мс
+    return getDb();
+};
+
+export const fetchInventoryById = async (id) => {
+    await delay(200);
+    const item = getDb().find(i => i.id === parseInt(id));
+    if (!item) throw new Error("Елемент не знайдено");
+    return item;
+};
+
+export const getPhotoUrl = (id) => {
+    const item = getDb().find(i => i.id === parseInt(id));
+    return item ? item.photo : "https://placehold.co/600x400/png?text=Error";
+};
+
+// ==========================================
+// МЕТОДИ КЕРУВАННЯ (Для Лаб 7 - Адмінка)
+// ==========================================
 
 export const deleteInventory = async (id) => {
-    return await axios.delete(`${API_URL}/inventory/${id}`);
+    await delay(300);
+    let db = getDb();
+    db = db.filter(item => item.id !== parseInt(id));
+    saveDb(db);
+    return true;
 };
 
-export const updateTextData = async (id, data) => {
-    // PUT JSON
-    return await axios.put(`${API_URL}/inventory/${id}`, data);
-};
+export const createInventory = async (formData) => {
+    await delay(600);
+    const db = getDb();
+    
+    // Генеруємо новий унікальний ID
+    const newId = db.length > 0 ? Math.max(...db.map(i => i.id)) + 1 : 1;
 
-export const updatePhoto = async (id, file) => {
-    const formData = new FormData();
-    formData.append('photo', file);
-    return await axios.put(`${API_URL}/inventory/${id}/photo`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    // Дістаємо дані з форми
+    const name = formData.get('inventory_name');
+    const description = formData.get('description');
+    const file = formData.get('photo');
+
+    let photoBase64 = "https://placehold.co/600x400/png?text=No+Image";
+    
+    // Якщо користувач завантажив файл, перетворюємо його в текст (Base64)
+    if (file && file.size > 0) {
+        photoBase64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const newItem = {
+        id: newId,
+        inventory_name: name,
+        description: description,
+        photo: photoBase64
+    };
+
+    db.push(newItem);
+    saveDb(db);
+    return newItem;
 };
