@@ -1,7 +1,7 @@
 // Ключ для збереження бази даних у пам'яті браузера
 const STORAGE_KEY = 'mock_inventory_db';
 
-// Початкові дані (заглушка), щоб галерея не була порожньою відразу
+// Початкові дані (заглушка)
 const initialData = [
     {
         id: 1,
@@ -11,15 +11,12 @@ const initialData = [
     }
 ];
 
-// Функції для роботи з "базою даних" у браузері
 const getDb = () => {
     const data = localStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : initialData;
 };
 
 const saveDb = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-
-// Імітація затримки мережі (щоб ми бачили красиві екрани завантаження)
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 // ==========================================
@@ -27,7 +24,7 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 // ==========================================
 
 export const fetchInventory = async () => {
-    await delay(400); // штучна затримка 400мс
+    await delay(400); 
     return getDb();
 };
 
@@ -38,6 +35,7 @@ export const fetchInventoryById = async (id) => {
     return item;
 };
 
+// ОСЬ ФУНКЦІЯ, ЯКОЇ НЕ ВИСТАЧАЛО:
 export const getPhotoUrl = (id) => {
     const item = getDb().find(i => i.id === parseInt(id));
     return item ? item.photo : "https://placehold.co/600x400/png?text=Error";
@@ -59,22 +57,17 @@ export const createInventory = async (formData) => {
     await delay(600);
     const db = getDb();
     
-    // Генеруємо новий унікальний ID
     const newId = db.length > 0 ? Math.max(...db.map(i => i.id)) + 1 : 1;
-
-    // Дістаємо дані з форми
     const name = formData.get('inventory_name');
     const description = formData.get('description');
     const file = formData.get('photo');
 
     let photoBase64 = "https://placehold.co/600x400/png?text=No+Image";
     
-    // Якщо користувач завантажив файл, перетворюємо його в текст (Base64)
     if (file && file.size > 0) {
-        photoBase64 = await new Promise((resolve, reject) => {
+        photoBase64 = await new Promise((resolve) => {
             const reader = new FileReader();
             reader.onloadend = () => resolve(reader.result);
-            reader.onerror = reject;
             reader.readAsDataURL(file);
         });
     }
@@ -89,4 +82,33 @@ export const createInventory = async (formData) => {
     db.push(newItem);
     saveDb(db);
     return newItem;
+};
+
+// РЕДАГУВАННЯ 1: Текстові дані
+export const updateInventoryText = async (id, data) => {
+    await delay(400);
+    let db = getDb();
+    const index = db.findIndex(item => item.id === parseInt(id));
+    if (index === -1) throw new Error("Товар не знайдено");
+    
+    db[index] = { ...db[index], ...data };
+    saveDb(db);
+    return db[index];
+};
+
+// РЕДАГУВАННЯ 2: Оновлення фото
+export const updateInventoryPhoto = async (id, file) => {
+    await delay(600);
+    let db = getDb();
+    const index = db.findIndex(item => item.id === parseInt(id));
+    
+    const photoBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+
+    db[index].photo = photoBase64;
+    saveDb(db);
+    return db[index];
 };

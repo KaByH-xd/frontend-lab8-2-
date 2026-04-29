@@ -5,7 +5,8 @@ import { FavoritesProvider } from './store/FavoritesContext';
 import Gallery from './pages/Gallery';
 import AdminInventory from './pages/AdminInventory';
 import AdminInventoryCreate from './pages/AdminInventoryCreate';
-
+import AdminInventoryDetails from './pages/AdminInventoryDetails';
+import AdminInventoryEdit from './pages/AdminInventoryEdit';
 const App = () => {
     return (
         <FavoritesProvider>
@@ -28,7 +29,10 @@ const App = () => {
                         {/* Лабораторна 8 */}
                         <Route path="/" element={<Gallery />} />
                         <Route path="/favorites" element={<Gallery onlyFavorites={true} />} />
-                        
+                        <Route path="/admin" element={<AdminInventory />} />
+                        <Route path="/admin/create" element={<AdminInventoryCreate />} />
+                        <Route path="/admin/details/:id" element={<AdminInventoryDetails />} />
+                        <Route path="/admin/edit/:id" element={<AdminInventoryEdit />} />
                         {/* Лабораторна 7 */}
                         <Route path="/admin" element={<AdminInventory />} />
                         <Route path="/admin/create" element={<AdminInventoryCreate />} />

@@ -42,8 +42,10 @@ const AdminInventory = () => {
                                 </td>
                                 <td className="px-6 py-4 font-medium">{item.inventory_name}</td>
                                 <td className="px-6 py-4 text-sm text-gray-500 truncate max-w-xs">{item.description}</td>
-                                <td className="px-6 py-4 text-right text-sm space-x-4">
-                                    <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-900">Видалити</button>
+                                <td className="px-6 py-4 text-right text-sm font-medium space-x-3">
+                                 <Link to={`/admin/details/${item.id}`} className="text-indigo-600 hover:text-indigo-900">Переглянути</Link>
+                                 <Link to={`/admin/edit/${item.id}`} className="text-green-600 hover:text-green-900">Редагувати</Link>
+                                 <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-900">Видалити</button>
                                 </td>
                             </tr>
                         ))}
