@@ -35,9 +35,20 @@ const AdminInventoryCreate = () => {
                     <textarea name="description" rows="3" className="mt-1 block w-full border border-gray-300 rounded-md p-2" />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Фотографії (файл) *</label>
-                    <input name="photo" type="file" accept="image/*" required className="mt-1 block w-full" />
-                </div>
+    <label className="block text-sm font-medium text-gray-700 mb-2">Фотографія (необов'язково)</label>
+    <input 
+        name="photo" 
+        type="file" 
+        accept="image/*" 
+        className="block w-full text-sm text-gray-500 
+                   file:mr-4 file:py-2.5 file:px-4 
+                   file:rounded-lg file:border-0 
+                   file:text-sm file:font-semibold 
+                   file:bg-indigo-50 file:text-indigo-700 
+                   hover:file:bg-indigo-100 
+                   cursor-pointer border border-gray-300 rounded-lg bg-gray-50" 
+    />
+</div>
                 <div className="flex justify-end pt-4">
                     <button type="button" onClick={() => navigate('/admin')} className="mr-4 px-4 py-2 text-gray-600">Скасувати</button>
                     <button type="submit" disabled={loading} className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
